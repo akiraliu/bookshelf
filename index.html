@@ -40,7 +40,7 @@
   .cat{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--border);border-radius:999px;padding:4px 11px;background:var(--surface);color:var(--dim)}
   .cat[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
   .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 6px}
-  @media(min-width:768px){.filters{grid-template-columns:repeat(4,1fr)}}
+  @media(min-width:768px){.filters{grid-template-columns:repeat(5,1fr)}}
   .count{color:var(--dim);font-size:14px;margin:12px 2px}
   .list{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
   .row{display:flex;gap:0;border-top:1px solid var(--border)}
@@ -90,6 +90,7 @@
       <select id="author"></select>
       <select id="publisher"></select>
       <select id="category"></select>
+      <select id="subcategory"></select>
       <select id="sort">
         <option value="added">加入順序</option>
         <option value="title">依書名</option>
@@ -104,7 +105,7 @@
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const DEFAULT_CATEGORIES = ['文學小說','歷史','哲學宗教','自我成長','心理學','思維方法','商業管理','投資理財','經濟','房地產','科技／AI','科學通識','政治社會','藝術設計','旅遊','漫畫圖像','語言學習','健康生活','其他','待分類'];
+const DEFAULT_CATEGORIES = ['文學小說','輕小說','漫畫／圖文書','投資理財','經濟趨勢','商業管理／職場','人文社科','心理勵志','宗教靈性','自然科普','醫療保健','藝術設計','旅遊','語言學習','電腦資訊／AI','生活飲食','其他／待分類'];
 const SPINE_COLORS = ['#5b3a29','#b5502f','#3f6b5c','#2e4a6b','#7a5c2e','#6b3a5b','#94422c','#33555e','#5e6b2e','#40342a'];
 let allBooks = [], shown = 100, formatTab = 'all';
 
@@ -147,6 +148,20 @@ function fillSelect(id, label, values) {
     opts.map(([v,n]) => `<option value="${esc(v)}">${esc(v)}（${n}）</option>`).join('');
 }
 
+function fillSubcategories() {
+  const cat = $('category').value;
+  const prev = $('subcategory').value;
+  const tally = new Map();
+  for (const b of allBooks) {
+    if (cat && b.category !== cat) continue;
+    if (b.subcategory) tally.set(b.subcategory, (tally.get(b.subcategory) || 0) + 1);
+  }
+  const opts = [...tally.entries()].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0],'zh-Hant'));
+  $('subcategory').innerHTML = '<option value="">全部子分類</option>' +
+    opts.map(([v,n]) => `<option value="${esc(v)}">${esc(v)}（${n}）</option>`).join('');
+  if (tally.has(prev)) $('subcategory').value = prev;
+}
+
 function buildChrome() {
   const c = counts();
   $('stats').innerHTML =
@@ -167,13 +182,13 @@ function buildChrome() {
   for (const btn of $('cats').querySelectorAll('.cat'))
     btn.addEventListener('click', () => {
       $('category').value = $('category').value === btn.dataset.cat ? '' : btn.dataset.cat;
-      shown = 100; buildChrome(); render();
+      shown = 100; fillSubcategories(); buildChrome(); render();
     });
 }
 
 function filteredBooks() {
   const q = $('search').value.trim().toLowerCase();
-  const author = $('author').value, publisher = $('publisher').value, category = $('category').value;
+  const author = $('author').value, publisher = $('publisher').value, category = $('category').value, subcategory = $('subcategory').value;
   let list = allBooks.filter(b => {
     if (formatTab === 'physical' && !b.hasPhysical) return false;
     if (formatTab === 'ebook' && !b.hasEbook) return false;
@@ -181,8 +196,9 @@ function filteredBooks() {
     if (author && b.author !== author) return false;
     if (publisher && b.publisher !== publisher) return false;
     if (category && b.category !== category) return false;
+    if (subcategory && b.subcategory !== subcategory) return false;
     if (q) {
-      const hay = [b.title,b.author,b.publisher,b.category].join(' ').toLowerCase();
+      const hay = [b.title,b.author,b.publisher,b.category,b.subcategory].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -203,7 +219,7 @@ function render() {
     $('books').innerHTML = `<div class="empty">沒有符合條件的書<br><button type="button" id="clear">清除篩選</button></div>`;
     $('clear').addEventListener('click', () => {
       $('search').value = ''; $('author').value = ''; $('publisher').value = '';
-      $('category').value = ''; formatTab = 'all'; shown = 100; buildChrome(); render();
+      $('category').value = ''; $('subcategory').value = ''; fillSubcategories(); formatTab = 'all'; shown = 100; buildChrome(); render();
     });
   } else {
     $('books').innerHTML = '<div class="list">' + list.slice(0, shown).map(b => `
@@ -213,7 +229,7 @@ function render() {
           <h2 class="font-book">${esc(b.title)}</h2>
           <div class="meta">${esc([b.author || '作者未填', b.publisher].filter(Boolean).join('・'))}</div>
           <div class="badges">
-            ${b.category ? `<span class="badge ${b.category==='待分類' ? 'badge-pending' : 'badge-cat'}">${esc(b.category)}</span>` : ''}
+            ${b.category ? `<span class="badge ${b.category==='其他／待分類' ? 'badge-pending' : 'badge-cat'}">${esc(b.subcategory && b.subcategory!=='其他' ? b.category+'・'+b.subcategory : b.category)}</span>` : ''}
             ${b.hasPhysical ? '<span class="badge badge-physical">實體</span>' : ''}
             ${b.hasEbook ? '<span class="badge badge-ebook">電子</span>' : ''}
           </div>
@@ -239,6 +255,7 @@ $('unlock-form').addEventListener('submit', async e => {
     fillSelect('author', '全部作者', allBooks.map(b => b.author));
     fillSelect('publisher', '全部出版社', allBooks.map(b => b.publisher));
     fillSelect('category', '全部分類', allBooks.map(b => b.category));
+    fillSubcategories();
     $('gate').classList.add('hidden');
     $('shelf').classList.remove('hidden');
     buildChrome();
@@ -249,8 +266,8 @@ $('unlock-form').addEventListener('submit', async e => {
     $('unlock').disabled = false;
   }
 });
-for (const id of ['search','author','publisher','category','sort'])
-  $(id).addEventListener('input', () => { shown = 100; if (id === 'category') buildChrome(); render(); });
+for (const id of ['search','author','publisher','category','subcategory','sort'])
+  $(id).addEventListener('input', () => { shown = 100; if (id === 'category') { fillSubcategories(); buildChrome(); } render(); });
 $('more').addEventListener('click', () => { shown += 100; render(); });
 </script>
 </body>
