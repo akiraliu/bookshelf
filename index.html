@@ -4,28 +4,74 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>私人書櫃</title>
+<title>個人線上書櫃</title>
 <style>
-  :root{color-scheme:light dark;--bg:#f7f3ea;--card:#fffdf8;--ink:#29241d;--muted:#756b5d;--line:#e3d9c8;--accent:#8a5a2b}
-  @media(prefers-color-scheme:dark){:root{--bg:#171512;--card:#221f1b;--ink:#f2eadc;--muted:#b8aa94;--line:#3a342c;--accent:#d9a45b}}
-  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
-  main{max-width:980px;margin:0 auto;padding:32px 18px 56px}h1{font-size:32px;margin:0 0 8px}.muted{color:var(--muted)}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 30px rgba(0,0,0,.06)}
-  label{display:block;font-weight:650;margin:14px 0 7px}input,select,button{font:inherit;border-radius:11px;border:1px solid var(--line);padding:11px 13px;background:var(--bg);color:var(--ink)}
-  input,select{width:100%}button{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;cursor:pointer;margin-top:16px}
-  button:disabled{opacity:.55;cursor:wait}.error{color:#b42318;min-height:1.4em}.hidden{display:none!important}
-  .toolbar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:20px 0}@media(max-width:700px){.toolbar{grid-template-columns:1fr}}
-  .stats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chip{border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--card)}
-  .book{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin:10px 0}.book h2{font-size:18px;margin:0 0 5px}
-  .meta{color:var(--muted);line-height:1.55}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin:7px 5px 0 0;font-size:13px}
+  :root{
+    color-scheme:light;
+    --bg:#f7f2ea;--surface:#fffdf8;--surface-alt:#efe6d8;--text:#221c15;--dim:#7d6f5c;
+    --border:#ddd0bd;--accent:#5b3a29;--on-accent:#fff8ee;--brick:#b5502f;--pine:#3f6b5c;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      color-scheme:dark;
+      --bg:#1d1915;--surface:#292219;--surface-alt:#372e22;--text:#f2eadc;--dim:#b3a58d;
+      --border:#4a3f30;--accent:#d9a45b;--on-accent:#2a1e10;--brick:#e07a52;--pine:#7fb8a4;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
+  .font-book{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+  main{max-width:768px;margin:0 auto;padding:24px 16px 64px}
+  .hidden{display:none!important}
+  .stats{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:8px 0 18px;color:var(--dim);font-size:15px}
+  .stats .total{font-size:34px;font-weight:700;color:var(--text);line-height:1}
+  .stats b{color:var(--text);font-weight:650}
+  input[type=search],input[type=password],select{
+    font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);
+    border-radius:10px;padding:10px 12px;width:100%;
+  }
+  input[type=search]{padding:13px 14px;font-size:18px;box-shadow:0 1px 3px rgba(60,40,20,.08)}
+  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+  .tab{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:8px 16px;background:var(--surface-alt);color:var(--text)}
+  .tab[aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:700}
+  .catlabel{color:var(--dim);font-size:13px;margin:16px 0 8px}
+  .cats{display:flex;flex-wrap:wrap;gap:6px}
+  .cat{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--border);border-radius:999px;padding:4px 11px;background:var(--surface);color:var(--dim)}
+  .cat[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 6px}
+  @media(min-width:768px){.filters{grid-template-columns:repeat(4,1fr)}}
+  .count{color:var(--dim);font-size:14px;margin:12px 2px}
+  .list{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  .row{display:flex;gap:0;border-top:1px solid var(--border)}
+  .row:first-child{border-top:0}
+  .spine{width:8px;flex:0 0 8px}
+  .book{padding:13px 16px;min-width:0}
+  .book h2{font-size:18px;margin:0 0 3px;font-weight:700;line-height:1.35}
+  .meta{color:var(--dim);font-size:14px;line-height:1.5}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .badge{font-size:12.5px;border-radius:999px;padding:2px 10px;line-height:1.5}
+  .badge-cat{background:var(--accent);color:var(--on-accent)}
+  .badge-pending{background:var(--surface-alt);color:var(--dim)}
+  .badge-physical{border:1px solid var(--brick);color:var(--brick)}
+  .badge-ebook{border:1px solid var(--pine);color:var(--pine)}
+  .more{font:inherit;width:100%;margin-top:14px;padding:13px;border:0;border-radius:12px;background:var(--surface-alt);color:var(--text);cursor:pointer;font-weight:650}
+  .empty{text-align:center;color:var(--dim);padding:44px 16px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+  .empty button{font:inherit;margin-top:14px;padding:9px 18px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);cursor:pointer;font-weight:700}
+  .gate{max-width:420px;margin:12vh auto 0;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 26px;box-shadow:0 8px 30px rgba(60,40,20,.08)}
+  .gate h1{font-size:26px;margin:0 0 8px}
+  .gate p{color:var(--dim);line-height:1.6;margin:0 0 18px}
+  .gate label{display:block;font-weight:650;margin-bottom:7px}
+  .gate button{font:inherit;width:100%;margin-top:16px;padding:13px;border:0;border-radius:11px;background:var(--accent);color:var(--on-accent);font-weight:700;cursor:pointer}
+  .gate button:disabled{opacity:.55;cursor:wait}
+  .error{color:var(--brick);min-height:1.4em;margin:12px 0 0}
 </style>
 </head>
 <body>
 <main>
-  <h1>私人書櫃</h1>
-  <p class="muted">書單已加密。輸入分享密碼後，只會在你的瀏覽器裡解密顯示。</p>
-
-  <section id="gate" class="panel">
+  <section id="gate" class="gate">
+    <h1 class="font-book">個人線上書櫃</h1>
+    <p>書單已加密。輸入分享密碼後，只會在你的瀏覽器裡解密顯示。</p>
     <form id="unlock-form">
       <label for="password">分享密碼</label>
       <input id="password" type="password" autocomplete="current-password" required autofocus>
@@ -36,26 +82,39 @@
 
   <section id="shelf" class="hidden">
     <div id="stats" class="stats"></div>
-    <div class="toolbar">
-      <input id="search" type="search" placeholder="搜尋書名、作者、出版社">
-      <select id="category"><option value="">全部分類</option></select>
-      <select id="format">
-        <option value="">全部格式</option>
-        <option value="physical">實體書</option>
-        <option value="ebook">電子書</option>
-        <option value="both">兩者都有</option>
+    <input id="search" type="search" placeholder="搜尋書名、作者、出版社…">
+    <div id="tabs" class="tabs"></div>
+    <p class="catlabel">分類分布</p>
+    <div id="cats" class="cats"></div>
+    <div class="filters">
+      <select id="author"></select>
+      <select id="publisher"></select>
+      <select id="category"></select>
+      <select id="sort">
+        <option value="added">加入順序</option>
+        <option value="title">依書名</option>
+        <option value="author">依作者</option>
+        <option value="category">依分類</option>
       </select>
     </div>
-    <p id="count" class="muted"></p>
+    <p id="count" class="count"></p>
     <div id="books"></div>
-    <button id="more" type="button">載入更多</button>
+    <button id="more" class="more hidden" type="button"></button>
   </section>
 </main>
 <script>
 const $ = id => document.getElementById(id);
-let allBooks = [], shown = 100;
+const DEFAULT_CATEGORIES = ['文學小說','歷史','哲學宗教','自我成長','心理學','思維方法','商業管理','投資理財','經濟','房地產','科技／AI','科學通識','政治社會','藝術設計','旅遊','漫畫圖像','語言學習','健康生活','其他','待分類'];
+const SPINE_COLORS = ['#5b3a29','#b5502f','#3f6b5c','#2e4a6b','#7a5c2e','#6b3a5b','#94422c','#33555e','#5e6b2e','#40342a'];
+let allBooks = [], shown = 100, formatTab = 'all';
+
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function spineColor(title) {
+  let h = 0;
+  for (const ch of String(title || '')) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return SPINE_COLORS[h % SPINE_COLORS.length];
+}
 
 async function decrypt(password) {
   const payload = await fetch('data.enc.json', {cache:'no-store'}).then(r => {
@@ -71,32 +130,101 @@ async function decrypt(password) {
   return JSON.parse(new TextDecoder().decode(plain));
 }
 
-function formatOf(b) {
-  if (b.hasPhysical && b.hasEbook) return 'both';
-  if (b.hasPhysical) return 'physical';
-  if (b.hasEbook) return 'ebook';
-  return b.format || '';
+function counts() {
+  return {
+    total: allBooks.length,
+    physical: allBooks.filter(b => b.hasPhysical).length,
+    ebook: allBooks.filter(b => b.hasEbook).length,
+    both: allBooks.filter(b => b.hasPhysical && b.hasEbook).length
+  };
 }
-function formatLabel(v) { return {physical:'實體書', ebook:'電子書', both:'實體＋電子'}[v] || ''; }
+
+function fillSelect(id, label, values) {
+  const tally = new Map();
+  for (const v of values) if (v) tally.set(v, (tally.get(v) || 0) + 1);
+  const opts = [...tally.entries()].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0],'zh-Hant'));
+  $(id).innerHTML = `<option value="">${label}</option>` +
+    opts.map(([v,n]) => `<option value="${esc(v)}">${esc(v)}（${n}）</option>`).join('');
+}
+
+function buildChrome() {
+  const c = counts();
+  $('stats').innerHTML =
+    `藏書 <span class="total font-book">${c.total}</span> 本 <span>|</span> 實體 <b>${c.physical}</b> <span>|</span> 電子 <b>${c.ebook}</b> <span>|</span> 兩者都有 <b>${c.both}</b>`;
+  const tabs = [['all','全部',c.total],['physical','實體書',c.physical],['ebook','電子書',c.ebook],['both','兩者都有',c.both]];
+  $('tabs').innerHTML = tabs.map(([v,label,n]) =>
+    `<button type="button" class="tab" data-tab="${v}" aria-pressed="${formatTab===v}">${label} ${n}</button>`).join('');
+  for (const btn of $('tabs').querySelectorAll('.tab'))
+    btn.addEventListener('click', () => { formatTab = btn.dataset.tab; shown = 100; buildChrome(); render(); });
+
+  const catTally = new Map();
+  for (const b of allBooks) if (b.category) catTally.set(b.category, (catTally.get(b.category) || 0) + 1);
+  const ordered = [...DEFAULT_CATEGORIES.filter(c2 => catTally.has(c2)),
+                   ...[...catTally.keys()].filter(c2 => !DEFAULT_CATEGORIES.includes(c2))];
+  const selected = $('category').value;
+  $('cats').innerHTML = ordered.map(c2 =>
+    `<button type="button" class="cat" data-cat="${esc(c2)}" aria-pressed="${selected===c2}">${esc(c2)} ${catTally.get(c2)}</button>`).join('');
+  for (const btn of $('cats').querySelectorAll('.cat'))
+    btn.addEventListener('click', () => {
+      $('category').value = $('category').value === btn.dataset.cat ? '' : btn.dataset.cat;
+      shown = 100; buildChrome(); render();
+    });
+}
+
+function filteredBooks() {
+  const q = $('search').value.trim().toLowerCase();
+  const author = $('author').value, publisher = $('publisher').value, category = $('category').value;
+  let list = allBooks.filter(b => {
+    if (formatTab === 'physical' && !b.hasPhysical) return false;
+    if (formatTab === 'ebook' && !b.hasEbook) return false;
+    if (formatTab === 'both' && !(b.hasPhysical && b.hasEbook)) return false;
+    if (author && b.author !== author) return false;
+    if (publisher && b.publisher !== publisher) return false;
+    if (category && b.category !== category) return false;
+    if (q) {
+      const hay = [b.title,b.author,b.publisher,b.category].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const sort = $('sort').value;
+  if (sort === 'title') list = [...list].sort((a,b) => String(a.title).localeCompare(String(b.title),'zh-Hant'));
+  if (sort === 'author') list = [...list].sort((a,b) => String(a.author||'').localeCompare(String(b.author||''),'zh-Hant'));
+  if (sort === 'category') list = [...list].sort((a,b) =>
+    DEFAULT_CATEGORIES.indexOf(a.category) - DEFAULT_CATEGORIES.indexOf(b.category) ||
+    String(a.title).localeCompare(String(b.title),'zh-Hant'));
+  return list;
+}
 
 function render() {
-  const q = $('search').value.trim().toLowerCase();
-  const cat = $('category').value, fmt = $('format').value;
-  const filtered = allBooks.filter(b => {
-    const hay = [b.title,b.author,b.publisher,b.isbn,b.category].join(' ').toLowerCase();
-    return (!q || hay.includes(q)) && (!cat || b.category === cat) && (!fmt || formatOf(b) === fmt);
-  });
-  $('count').textContent = `顯示 ${Math.min(shown, filtered.length)} / ${filtered.length} 本`;
-  $('books').innerHTML = filtered.slice(0, shown).map(b => `
-    <article class="book">
-      <h2>${esc(b.title)}</h2>
-      <div class="meta">${esc([b.author,b.publisher].filter(Boolean).join(' · '))}</div>
-      ${b.category ? `<span class="tag">${esc(b.category)}</span>` : ''}
-      ${formatLabel(formatOf(b)) ? `<span class="tag">${formatLabel(formatOf(b))}</span>` : ''}
-      ${b.location ? `<span class="tag">${esc(b.location)}</span>` : ''}
-      ${b.platform ? `<span class="tag">${esc(b.platform)}</span>` : ''}
-    </article>`).join('');
-  $('more').classList.toggle('hidden', shown >= filtered.length);
+  const list = filteredBooks();
+  $('count').textContent = `顯示 ${Math.min(shown, list.length)} / ${list.length} 本（書櫃共 ${allBooks.length} 本）`;
+  if (!list.length) {
+    $('books').innerHTML = `<div class="empty">沒有符合條件的書<br><button type="button" id="clear">清除篩選</button></div>`;
+    $('clear').addEventListener('click', () => {
+      $('search').value = ''; $('author').value = ''; $('publisher').value = '';
+      $('category').value = ''; formatTab = 'all'; shown = 100; buildChrome(); render();
+    });
+  } else {
+    $('books').innerHTML = '<div class="list">' + list.slice(0, shown).map(b => `
+      <article class="row">
+        <div class="spine" style="background:${spineColor(b.title)}"></div>
+        <div class="book">
+          <h2 class="font-book">${esc(b.title)}</h2>
+          <div class="meta">${esc([b.author || '作者未填', b.publisher].filter(Boolean).join('・'))}</div>
+          <div class="badges">
+            ${b.category ? `<span class="badge ${b.category==='待分類' ? 'badge-pending' : 'badge-cat'}">${esc(b.category)}</span>` : ''}
+            ${b.hasPhysical ? '<span class="badge badge-physical">實體</span>' : ''}
+            ${b.hasEbook ? '<span class="badge badge-ebook">電子</span>' : ''}
+          </div>
+        </div>
+      </article>`).join('') + '</div>';
+  }
+  const more = $('more');
+  if (shown < list.length) {
+    more.textContent = `載入更多（還剩 ${list.length - shown} 本）`;
+    more.classList.remove('hidden');
+  } else more.classList.add('hidden');
 }
 
 $('unlock-form').addEventListener('submit', async e => {
@@ -108,13 +236,12 @@ $('unlock-form').addEventListener('submit', async e => {
     allBooks = Array.isArray(data) ? data : data.books;
     if (!Array.isArray(allBooks)) throw new Error('書單格式不正確');
     $('password').value = '';
-    const cats = [...new Set(allBooks.map(b => b.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
-    $('category').innerHTML = '<option value="">全部分類</option>' + cats.map(c=>`<option>${esc(c)}</option>`).join('');
-    const physical = allBooks.filter(b=>formatOf(b)==='physical'||formatOf(b)==='both').length;
-    const ebook = allBooks.filter(b=>formatOf(b)==='ebook'||formatOf(b)==='both').length;
-    $('stats').innerHTML = `<span class="chip">共 ${allBooks.length} 本</span><span class="chip">實體 ${physical} 本</span><span class="chip">電子 ${ebook} 本</span>`;
+    fillSelect('author', '全部作者', allBooks.map(b => b.author));
+    fillSelect('publisher', '全部出版社', allBooks.map(b => b.publisher));
+    fillSelect('category', '全部分類', allBooks.map(b => b.category));
     $('gate').classList.add('hidden');
     $('shelf').classList.remove('hidden');
+    buildChrome();
     render();
   } catch (_) {
     $('error').textContent = '密碼不正確，或加密書單無法讀取。';
@@ -122,7 +249,8 @@ $('unlock-form').addEventListener('submit', async e => {
     $('unlock').disabled = false;
   }
 });
-for (const id of ['search','category','format']) $(id).addEventListener('input', () => { shown = 100; render(); });
+for (const id of ['search','author','publisher','category','sort'])
+  $(id).addEventListener('input', () => { shown = 100; if (id === 'category') buildChrome(); render(); });
 $('more').addEventListener('click', () => { shown += 100; render(); });
 </script>
 </body>
